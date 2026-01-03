@@ -84,6 +84,9 @@ const AppContent: React.FC = () => {
     setErrorFromSSE,
   } = useOrchestrator();
 
+  // Ref for stopStream to avoid circular dependency
+  const stopStreamRef = React.useRef<() => void>(() => { });
+
   // Callback for workflow stream events
   // NOTE: Don't include workflowState in dependency array - it would cause the callback
   // to be recreated every time state changes, which resets the EventSource connection
@@ -98,7 +101,7 @@ const AppContent: React.FC = () => {
       setShowResults(true);
       // Close stream after completion
       setTimeout(() => {
-        stopStream();
+        stopStreamRef.current();
       }, 1000);
       return;
     }
@@ -107,16 +110,21 @@ const AppContent: React.FC = () => {
     if (event.type === 'workflow_error') {
       console.log('❌ [App] Workflow error via SSE:', event.error);
       setErrorFromSSE(event.error);
-      stopStream();
+      stopStreamRef.current();
       return;
     }
 
     // Handle regular workflow events (stage_start, stage_complete, etc.)
     handleWorkflowEvent(event);
     console.log('📡 [App] handleWorkflowEvent called');
-  }, [handleWorkflowEvent, setResultFromSSE, setErrorFromSSE, stopStream]);
+  }, [handleWorkflowEvent, setResultFromSSE, setErrorFromSSE]);
 
   const { startStream, closeStream: stopStream } = useWorkflowStream(onWorkflowEvent);
+
+  // Update ref when stopStream changes
+  useEffect(() => {
+    stopStreamRef.current = stopStream;
+  }, [stopStream]);
 
   // Error handling effect
   useEffect(() => {

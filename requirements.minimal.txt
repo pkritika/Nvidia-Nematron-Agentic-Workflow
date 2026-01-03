@@ -1,0 +1,17 @@
+flask
+flask_cors
+httpx
+langgraph
+langchain
+langchain-core
+openai
+pydantic
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
+requests
+numpy
+pytz
+colorama
+nvidia-riva-client
+grpcio

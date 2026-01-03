@@ -81,6 +81,8 @@ export const useOrchestrator = (): UseOrchestratorReturn => {
             return null;
           }
         }
+        
+        return null; // Handle potential other success status codes by returning null
       } catch (err) {
         let errorMsg = 'Orchestration failed';
         let isTimeout = false;

@@ -1,4 +1,5 @@
 import os
+import sys
 import subprocess
 import json
 import asyncio
@@ -35,9 +36,10 @@ TEMP_WAV_FILE = 'recording_16k_mono.wav'
 workflow_event_queues = []
 workflow_event_lock = threading.Lock()
 # Full path to the NVIDIA script (adjust if your structure is different)
-TRANSCRIPTION_SCRIPT_PATH = os.path.join(
-    'python-clients', 'scripts', 'asr', 'transcribe_file.py'
-)
+# Full path to the NVIDIA script
+TRANSCRIPTION_SCRIPT_PATH = os.path.abspath(os.path.join(
+    os.getcwd(), 'python-clients', 'scripts', 'asr', 'transcribe_file.py'
+))
 # NVIDIA NIM details (Parakeet ASR)
 NIM_SERVER = "grpc.nvcf.nvidia.com:443"
 NIM_FUNCTION_ID = "1598d209-5e27-4d3c-8079-4751568b1081"  # Parakeet function ID
@@ -103,7 +105,7 @@ def run_nvidia_transcription(filepath):
 
     # Construct the command to execute the NVIDIA script with correct parameters
     command = [
-        'python', TRANSCRIPTION_SCRIPT_PATH,
+        sys.executable, TRANSCRIPTION_SCRIPT_PATH,
         '--server', NIM_SERVER,
         '--use-ssl',
         '--metadata', 'function-id', NIM_FUNCTION_ID,
