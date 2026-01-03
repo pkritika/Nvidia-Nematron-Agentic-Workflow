@@ -19,3 +19,4 @@ markdown2>=2.4.0
 nvidia-riva-client>=2.14.0
 grpcio>=1.67.1
 grpcio-tools>=1.67.1
+numpy
